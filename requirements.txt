@@ -1,0 +1,8 @@
+pandas>=2.0
+numpy
+scikit-learn
+matplotlib
+pytest
+# Pick one way to run the LLM:
+# llama-cpp-python      (CPU, GGUF model file)
+# transformers torch    (GPU, e.g. free Google Colab)
