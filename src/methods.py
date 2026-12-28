@@ -22,6 +22,10 @@ class Classic:
     def predict(self, texts):
         return list(self.model.predict(texts))
 
+    def confidence(self, texts):
+        """How sure the model is of its chosen topic, from 0 to 1."""
+        return self.model.predict_proba(texts).max(axis=1)
+
 
 class Retriever:
     """Finds the training messages most similar to a new one."""

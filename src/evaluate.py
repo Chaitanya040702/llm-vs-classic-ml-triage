@@ -23,6 +23,7 @@ def run(llm=None, per_topic=10, k=10, out=ROOT / "results", skip_zero_shot=False
     labels = sorted(train["category"].unique())
     classic, retriever = Classic(train), Retriever(train)
     msgs["classic"] = classic.predict(msgs["text"])
+    msgs["classic_confidence"] = classic.confidence(msgs["text"]).round(4)
     # Baseline: copy the topic of the single most similar past message. The LLM has to beat this.
     msgs["nearest_example"] = [retriever.similar(t, 1)["category"].iloc[0] for t in msgs["text"]]
 
@@ -62,6 +63,10 @@ def summarise(msgs, methods, timing):
     agree = msgs["classic"] == msgs[best]
     rows["both_agree"].update({"share_pct": round(100 * agree.mean(), 1),
                           "accuracy_pct": round(100 * (msgs.loc[agree, "classic"] == msgs.loc[agree, "category"]).mean(), 1)})
+    # Is agreement a better safety check than the simple model's own confidence? Compare on the same number of messages.
+    sure = msgs.nlargest(int(agree.sum()), "classic_confidence")
+    rows["classic_most_confident"] = {"share_pct": round(100 * len(sure) / len(msgs), 1),
+                                      "accuracy_pct": round(100 * (sure["classic"] == sure["category"]).mean(), 1)}
     return {"methods": rows}
 
 
